@@ -23,35 +23,32 @@ body {
     pointer-events: none;
 }
 
-/* ❤️ heart */
+/* ❤️ heart (SMALL SIZE) */
 .heart {
     position: absolute;
-    font-size: 30px;
+    font-size: 16px;
     animation: floatUp linear forwards;
-    filter: drop-shadow(0 0 8px white) drop-shadow(0 0 12px lime);
+    filter: drop-shadow(0 0 5px white) drop-shadow(0 0 8px lime);
 }
 
-/* float animation */
 @keyframes floatUp {
-    0% { transform: translateY(100vh) scale(0.8); opacity: 0; }
+    0% { transform: translateY(100vh) scale(0.6); opacity: 0; }
     20% { opacity: 1; }
-    100% { transform: translateY(-10vh) scale(1.8); opacity: 0; }
+    100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
 }
 
-/* 💥 burst heart */
+/* 💥 burst */
 .burst {
     position: absolute;
-    font-size: 25px;
+    font-size: 14px;
     animation: explode 1s ease-out forwards;
-    filter: drop-shadow(0 0 6px white) drop-shadow(0 0 10px lime);
 }
 
 @keyframes explode {
-    0% { transform: scale(1); opacity: 1; }
-    100% { transform: translate(var(--x), var(--y)) scale(1.5); opacity: 0; }
+    100% { transform: translate(var(--x), var(--y)) scale(1.2); opacity: 0; }
 }
 
-/* start */
+/* start screen */
 .start {
     position: fixed;
     width: 100%;
@@ -59,34 +56,28 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 26px;
+    font-size: 22px;
     background: black;
     z-index: 10;
     text-align: center;
+    padding: 20px;
 }
 
 .hidden { display: none; }
 
-/* slider */
-.container {
-    display: flex;
-    width: 300%;
+/* 📱 content */
+.content {
     height: 100vh;
-    transition: transform 0.6s ease;
-}
-
-.page {
-    width: 100vw;
     display: flex;
     justify-content: center;
     align-items: center;
+    text-align: center;
+    padding: 20px;
 }
 
 .poem {
-    text-align: center;
-    font-size: 24px;
-    line-height: 1.6;
-    padding: 20px;
+    font-size: clamp(18px, 5vw, 24px);
+    line-height: 1.8;
 }
 </style>
 </head>
@@ -103,48 +94,36 @@ body {
 <source src="song.mp3" type="audio/mpeg">
 </audio>
 
-<div class="container" id="slider">
-<div class="page"><div class="poem" id="text1"></div></div>
-<div class="page"><div class="poem" id="text2"></div></div>
-<div class="page"><div class="poem" id="text3"></div></div>
+<div class="content">
+<div class="poem" id="poem"></div>
 </div>
 
 <script>
 
-// ❤️ colors (white + green)
+// ❤️ hearts
 const heartsList = ["🤍","💚"];
 
-// floating hearts
 function createHeart(){
     const h = document.createElement("div");
     h.className = "heart";
     h.innerHTML = heartsList[Math.floor(Math.random()*2)];
 
     h.style.left = Math.random()*100 + "vw";
-    h.style.fontSize = (Math.random()*30 + 25)+"px";
+    h.style.fontSize = (Math.random()*10 + 12)+"px";
     h.style.animationDuration = (Math.random()*3 + 4)+"s";
 
     document.getElementById("hearts").appendChild(h);
-    setTimeout(()=>h.remove(),7000);
+    setTimeout(()=>h.remove(),6000);
 }
-setInterval(createHeart,150);
+setInterval(createHeart,200);
 
-// 💥 center burst
-function burstCenter(){
-    for(let i=0;i<20;i++){
-        createBurst(window.innerWidth/2, window.innerHeight/2);
-    }
-}
-setInterval(burstCenter,3000);
-
-// 💣 touch explode
+// 💥 click burst
 document.addEventListener("click", e=>{
-    for(let i=0;i<15;i++){
+    for(let i=0;i<10;i++){
         createBurst(e.clientX, e.clientY);
     }
 });
 
-// create burst
 function createBurst(x,y){
     const b=document.createElement("div");
     b.className="burst";
@@ -154,7 +133,7 @@ function createBurst(x,y){
     b.style.top=y+"px";
 
     const angle=Math.random()*360;
-    const distance=Math.random()*100;
+    const distance=Math.random()*80;
 
     b.style.setProperty("--x", Math.cos(angle)*distance+"px");
     b.style.setProperty("--y", Math.sin(angle)*distance+"px");
@@ -172,45 +151,34 @@ document.getElementById("start").addEventListener("click",()=>{
     startTyping();
 });
 
-// poem
-const lines=[
-"வரண்டு கிடந்த என் வாழ்வில்,\nமழைத்துளியாய் வந்தாய்!",
-"வாடி கிடந்த என் மகிழ்ச்சியில்,\nவாடாமல்லி மலராய் வந்தாய்!",
-"என்னை காதலிப்பதில் அந்த,\nவாசுகியை மின்செய்துவிட்டாய்!"
-];
+// 📝 FULL POEM (single block)
+const fullText = 
+`🎉 Happy Birthday Ula Mukki ❤️
 
-// typing
-function typeText(id,text,speed=50){
+💫 வரண்டு கிடந்த என் வாழ்வில்,
+🌧️ மழைத்துளியாய் வந்தாய்!
+
+🥀 வாடி கிடந்த என் மகிழ்ச்சியில்,
+🌸 வாடாமல்லி மலராய் வந்தாய்!
+
+💖 என்னை காதலிப்பதில் அந்த,
+⚡ வாசூகியை மின்சிவிட்டாய்! ❤️`;
+
+// typing effect
+function startTyping(){
     let i=0;
-    const el=document.getElementById(id);
-    el.innerHTML="";
-    function t(){
-        if(i<text.length){
-            if(text[i]=="\n") el.innerHTML+="<br>";
-            else el.innerHTML+=text[i];
+    const el=document.getElementById("poem");
+
+    function type(){
+        if(i < fullText.length){
+            if(fullText[i] === "\n") el.innerHTML += "<br>";
+            else el.innerHTML += fullText[i];
             i++;
-            setTimeout(t,speed);
+            setTimeout(type,40);
         }
     }
-    t();
+    type();
 }
-
-function startTyping(){
-    typeText("text1",lines[0]);
-    setTimeout(()=>typeText("text2",lines[1]),3000);
-    setTimeout(()=>typeText("text3",lines[2]),6000);
-}
-
-// slider
-let index=0;
-const slider=document.getElementById("slider");
-const total=document.querySelectorAll(".page").length;
-
-setInterval(()=>{
-    index++;
-    if(index>=total) index=0;
-    slider.style.transform=`translateX(-${index*100}vw)`;
-},4000);
 
 </script>
 
