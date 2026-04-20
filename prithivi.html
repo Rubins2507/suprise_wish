@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: white;
+    font-family: 'Noto Sans Tamil', sans-serif;
+    overflow: hidden;
+}
+
+/* ❤️ container */
+.hearts {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* ❤️ heart */
+.heart {
+    position: absolute;
+    font-size: 30px;
+    animation: floatUp linear forwards;
+    filter: drop-shadow(0 0 8px white) drop-shadow(0 0 12px lime);
+}
+
+/* float animation */
+@keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0.8); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1.8); opacity: 0; }
+}
+
+/* 💥 burst heart */
+.burst {
+    position: absolute;
+    font-size: 25px;
+    animation: explode 1s ease-out forwards;
+    filter: drop-shadow(0 0 6px white) drop-shadow(0 0 10px lime);
+}
+
+@keyframes explode {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: translate(var(--x), var(--y)) scale(1.5); opacity: 0; }
+}
+
+/* start */
+.start {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 26px;
+    background: black;
+    z-index: 10;
+    text-align: center;
+}
+
+.hidden { display: none; }
+
+/* slider */
+.container {
+    display: flex;
+    width: 300%;
+    height: 100vh;
+    transition: transform 0.6s ease;
+}
+
+.page {
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.poem {
+    text-align: center;
+    font-size: 24px;
+    line-height: 1.6;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hearts" id="hearts"></div>
+
+<div class="start" id="start">
+👉 Happy Birthday Ula Mukki ❤️
+</div>
+
+<audio id="bgmusic" loop>
+<source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container" id="slider">
+<div class="page"><div class="poem" id="text1"></div></div>
+<div class="page"><div class="poem" id="text2"></div></div>
+<div class="page"><div class="poem" id="text3"></div></div>
+</div>
+
+<script>
+
+// ❤️ colors (white + green)
+const heartsList = ["🤍","💚"];
+
+// floating hearts
+function createHeart(){
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.innerHTML = heartsList[Math.floor(Math.random()*2)];
+
+    h.style.left = Math.random()*100 + "vw";
+    h.style.fontSize = (Math.random()*30 + 25)+"px";
+    h.style.animationDuration = (Math.random()*3 + 4)+"s";
+
+    document.getElementById("hearts").appendChild(h);
+    setTimeout(()=>h.remove(),7000);
+}
+setInterval(createHeart,150);
+
+// 💥 center burst
+function burstCenter(){
+    for(let i=0;i<20;i++){
+        createBurst(window.innerWidth/2, window.innerHeight/2);
+    }
+}
+setInterval(burstCenter,3000);
+
+// 💣 touch explode
+document.addEventListener("click", e=>{
+    for(let i=0;i<15;i++){
+        createBurst(e.clientX, e.clientY);
+    }
+});
+
+// create burst
+function createBurst(x,y){
+    const b=document.createElement("div");
+    b.className="burst";
+    b.innerHTML=heartsList[Math.floor(Math.random()*2)];
+
+    b.style.left=x+"px";
+    b.style.top=y+"px";
+
+    const angle=Math.random()*360;
+    const distance=Math.random()*100;
+
+    b.style.setProperty("--x", Math.cos(angle)*distance+"px");
+    b.style.setProperty("--y", Math.sin(angle)*distance+"px");
+
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),1000);
+}
+
+// 🎵 music
+const music=document.getElementById("bgmusic");
+
+document.getElementById("start").addEventListener("click",()=>{
+    music.play();
+    document.getElementById("start").classList.add("hidden");
+    startTyping();
+});
+
+// poem
+const lines=[
+"வரண்டு கிடந்த என் வாழ்வில்,\nமழைத்துளியாய் வந்தாய்!",
+"வாடி கிடந்த என் மகிழ்ச்சியில்,\nவாடாமல்லி மலராய் வந்தாய்!",
+"என்னை காதலிப்பதில் அந்த,\nவாசுகியை மின்செய்துவிட்டாய்!"
+];
+
+// typing
+function typeText(id,text,speed=50){
+    let i=0;
+    const el=document.getElementById(id);
+    el.innerHTML="";
+    function t(){
+        if(i<text.length){
+            if(text[i]=="\n") el.innerHTML+="<br>";
+            else el.innerHTML+=text[i];
+            i++;
+            setTimeout(t,speed);
+        }
+    }
+    t();
+}
+
+function startTyping(){
+    typeText("text1",lines[0]);
+    setTimeout(()=>typeText("text2",lines[1]),3000);
+    setTimeout(()=>typeText("text3",lines[2]),6000);
+}
+
+// slider
+let index=0;
+const slider=document.getElementById("slider");
+const total=document.querySelectorAll(".page").length;
+
+setInterval(()=>{
+    index++;
+    if(index>=total) index=0;
+    slider.style.transform=`translateX(-${index*100}vw)`;
+},4000);
+
+</script>
+
+</body>
+</html>
